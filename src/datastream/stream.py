@@ -12,6 +12,8 @@ with terminal functions:
     - count()              # return number of elements in terminal stream
     - get()                # return final stream data
 """
+from functools import cmp_to_key
+
 class Stream:
 
     def __init__(self, _data=[]):
@@ -59,7 +61,8 @@ class Stream:
 
             # create new data for next __Stream_op instance from current instance
             # data: self.__data
-            new_data = self.__data      # <-- compute new data here
+            # new_data = self.__data      # <-- compute new data here
+            new_data = [map_func(d) for d in self.__data]
 
             # create new __Stream_op instance with new stream data
             new_stream_op_instance = self.__new(new_data)
@@ -69,7 +72,11 @@ class Stream:
         def reduce(self, reduce_func=lambda compound, d : compound + d, start=0) -> any:
             # terminal function that returns single value compounded by reduce_func
             #
-            compound = 0                # <-- compute compound result here
+            # compound = 0                # <-- compute compound result here
+
+            compound = start
+            for d in self.__data:
+                compound = reduce_func(compound, d)
 
             return compound
 
@@ -80,8 +87,10 @@ class Stream:
             #
             # create new data for next __Stream_op instance from current instance
             # data: self.__data
-            new_data = self.__data      # <-- compute new data here
+            # new_data = self.__data      # <-- compute new data here
 
+            new_data = sorted(self.__data, key=cmp_to_key(comperator_func))
+            
             # create new __Stream_op instance with new stream data
             new_stream_op_instance = self.__new(new_data)
             return new_stream_op_instance

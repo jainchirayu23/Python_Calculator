@@ -1,5 +1,5 @@
 import unittest
-from datastream import Stream
+from src.datastream import Stream
 
 """
 test data
